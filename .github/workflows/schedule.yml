@@ -58,11 +58,13 @@ jobs:
           path: "*.png"
           if-no-files-found: ignore
 
-  # Separate job so the timer still gets fired even if
-  # the Playwright automation fails.
+  # Rolling 3-hour timer: uses GitHub Environment wait-timer protection rule.
+  # GitHub delays this job by 180 minutes without provisioning a runner or
+  # consuming compute minutes. After 180 minutes, it starts and triggers the next run.
   schedule-next-run:
     needs: run-automation
     if: always()
+    environment: wait-timer
 
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -72,10 +74,10 @@ jobs:
       contents: read
 
     steps:
-      - name: Trigger 3-hour timer
+      - name: Trigger next injection run
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh workflow run timer.yml --repo ${{ github.repository }}
-          echo "Timer triggered. Next injection in ~3 hours."
+          gh workflow run schedule.yml --repo ${{ github.repository }}
+          echo "Next injection triggered successfully after 3-hour environment wait."
 
